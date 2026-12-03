@@ -22,23 +22,40 @@ import life.furrer.nine.core.ui.dp
 
 /** An EditText that sees OK and Back *before* the input method — [onKeyPreIme] is the one hook
  *  Android calls ahead of it — so OK submits instead of typing a space, and Back on an empty
- *  field leaves (as L9's rename field). With text, Back deletes one character. */
+ *  field leaves (as L9's rename field). With text, Back deletes one character.
+ *
+ *  Both act on the key's UP, and only on an UP whose DOWN this field saw: the lists open a field
+ *  on OK's DOWN, so the UP of that same press arrives here a moment later and would otherwise
+ *  close the field at once, empty. */
 class PromptField(context: Context) : EditText(context) {
     var onSubmit: () -> Unit = {}
     var onBackWhenEmpty: () -> Unit = {}
+    private var downKey = 0
 
     override fun onKeyPreIme(keyCode: Int, event: KeyEvent): Boolean =
         handleOwnKey(event) || super.onKeyPreIme(keyCode, event)
 
+    /** True for the UP of a press that started here; remembers the DOWN. */
+    private fun completes(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (event.repeatCount == 0) downKey = event.keyCode
+            return false
+        }
+        val mine = event.action == KeyEvent.ACTION_UP && downKey == event.keyCode && !event.isCanceled
+        if (event.action == KeyEvent.ACTION_UP) downKey = 0
+        return mine
+    }
+
     fun handleOwnKey(event: KeyEvent): Boolean = when (event.keyCode) {
         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) onSubmit()
+            if (completes(event)) onSubmit()
             true
         }
         KeyEvent.KEYCODE_BACK -> if (text.isEmpty()) {
-            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) onBackWhenEmpty()
+            if (completes(event)) onBackWhenEmpty()
             true
         } else {
+            downKey = 0
             if (event.action == KeyEvent.ACTION_DOWN) text.delete(text.length - 1, text.length)
             true
         }
