@@ -1,0 +1,11 @@
+This module is Thunderbird for Android's mail server autodiscovery, copied unchanged from
+https://github.com/thunderbird/thunderbird-android (commit 4751dac, 2026-12-03):
+
+  feature/autodiscovery/api, feature/autodiscovery/autoconfig, feature/autodiscovery/service
+  core/common: net/thunderbird/core/common/mail/{BaseParser, EmailAddress*, EmailDomain*, Tokens},
+               net/thunderbird/core/common/net/{Domain, HostNameUtils, Hostname, Port}
+
+Copyright the Thunderbird for Android (formerly K-9 Mail) contributors, licensed under the
+Apache License 2.0 (LICENSE in this folder). E9's changes: net/thunderbird/legacy/logging/Log.kt, a stand-in for
+Thunderbird's logger; and in autoconfig/OkHttpFetcher.kt `response.body!!`, as E9 builds with
+OkHttp 4 (Thunderbird has OkHttp 5, where a response body is never null).
