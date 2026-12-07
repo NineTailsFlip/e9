@@ -165,6 +165,7 @@ class AddAccountActivity : ListScreen() {
                 Sync.schedule(this)
                 finish()
             }.onFailure {
+                android.util.Log.w("E9", "login to ${account.imap.host} / ${account.smtp.host} failed", it)
                 status = "not saved: ${Work.describe(it)}"
                 refresh()
             }

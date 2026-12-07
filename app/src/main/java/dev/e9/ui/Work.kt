@@ -23,7 +23,7 @@ object Work {
         val name = e.javaClass.simpleName
         val message = (e.message ?: name).lineSequence().first().take(80)
         return when {
-            name.contains("Authentication") -> "the server refused the password"
+            name.contains("Authentication") -> "the server refused: " + message.removePrefix("[AUTHENTICATIONFAILED] ").take(60)
             name.contains("UnknownHost") || message.contains("UnknownHost") -> "no connection, or no such server"
             name.contains("SocketTimeout") || message.contains("timed out") -> "the server didn't answer"
             else -> message
